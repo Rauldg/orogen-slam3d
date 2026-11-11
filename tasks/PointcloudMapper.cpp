@@ -366,11 +366,18 @@ bool PointcloudMapper::configureHook()
 	if(!_apriori_ply_map.value().empty())
 	{
 		mPclSensor->loadPLY(_apriori_ply_map.value(), _robot_name.value());
-		mScansAdded++;
-		const VertexObject& ply_vertex = mGraph->getVertex(mPclSensor->getLastVertexId());
-		addScanToMap(castToPointcloud(
-			mStorage->get(ply_vertex.measurementUuid)),
-			ply_vertex.correctedPose);
+		// loadPLY() adds the vertex directly to the graph and does not update the
+		// sensor's last vertex, so getLastVertexId() is still 0 (the graph's root
+		// vertex, not a point cloud). Look the PLY vertex up by sensor name instead.
+		VertexObjectList ply_vertices = mGraph->getVertices({mPclSensor->getName()});
+		if(!ply_vertices.empty())
+		{
+			const VertexObject& ply_vertex = ply_vertices.back();
+			mScansAdded++;
+			addScanToMap(castToPointcloud(
+				mStorage->get(ply_vertex.measurementUuid)),
+				ply_vertex.correctedPose);
+		}
 	}
 	
 	return true;
