@@ -9,6 +9,7 @@
 #include <slam3d/graph/boost/BoostGraph.hpp>
 #include <slam3d/core/FileLogger.hpp>
 #include <slam3d/solver/g2o/G2oSolver.hpp>
+#include <slam3d/sensor/pcl/Common.hpp>
 
 #include <boost/format.hpp>
 #include <boost/thread.hpp>
@@ -478,7 +479,7 @@ void PointcloudMapper::scanTransformerCallback(const base::Time &ts, const base:
 
 		if(_scan_resolution > 0)
 		{
-			PointCloud::Ptr downsampled_cloud = mPclSensor->downsample(cloud, _scan_resolution);
+			PointCloud::Ptr downsampled_cloud = downsample(cloud, _scan_resolution);
 			mLogger->message(DEBUG, (boost::format("Downsampled cloud has %1% points.") % downsampled_cloud->size()).str());
 			measurement = PointCloudMeasurement::Ptr(new PointCloudMeasurement(downsampled_cloud, _robot_name.get(), mPclSensor->getName(), laserPose));
 		}else
