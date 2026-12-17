@@ -359,6 +359,7 @@ bool PointcloudMapper::configureHook()
 	mLogger->message(INFO, (boost::format("scan_resolution:        %1%") % _scan_resolution).str());	
 	mLogger->message(INFO, (boost::format("map_publish_rate:       %1%") % _map_publish_rate).str());
 	mLogger->message(INFO, (boost::format("optimization_rate:      %1%") % _optimization_rate).str());
+	mLogger->message(INFO, (boost::format("optimize_before_merge:  %1%") % _optimize_before_merge).str());
 	
 	mLogger->message(INFO, (boost::format("robot_name:             %1%") % _robot_name.get()).str());
 	mLogger->message(INFO, (boost::format("laser_frame:            %1%") % _laser_frame.get()).str());
@@ -576,15 +577,22 @@ void PointcloudMapper::scanTransformerCallback(const base::Time &ts, const base:
 
 			mPclSensor->linkLastToNeighbors();
 
+			if(!_optimize_before_merge)
+			{
+				handleNewScan(mGraph->getVertex(mPclSensor->getLastVertexId()));
+			}
+
 			if((int)mGraph->getNumOfNewConstraints() >= _optimization_rate)
 			{
 				did_optimize = true;
 				optimize();
 			}
 
-			// Merge after optimization, so the keyframe enters the map at its corrected pose.
-			// getVertex returns by value, so this reads the post-optimization pose.
-			handleNewScan(mGraph->getVertex(mPclSensor->getLastVertexId()));
+			// getVertex returns by value, so this reads the pose after the optimization.
+			if(_optimize_before_merge)
+			{
+				handleNewScan(mGraph->getVertex(mPclSensor->getLastVertexId()));
+			}
 
 			if(_map_publish_rate > 0 && (mScansAdded % _map_publish_rate) == 0)
 			{

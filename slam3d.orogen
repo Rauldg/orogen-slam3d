@@ -76,6 +76,11 @@ task_context "PointcloudMapper" do
 	.doc("Optimize the graph every X scans, that are added to the map. Optimization
 	is additionally run automatically after every successful loop-closure.")
 
+	property('optimize_before_merge', '/bool', false)
+	.doc("Whether a due optimization runs before the new scan is merged into the map. If true, the
+	scan is merged at its corrected pose. If false, it is merged first, at the pose from the scan
+	matching, and stays there until the map is generated again from the graph.")
+
 	property('map_publish_rate', '/int', 0)
 	.dynamic()
 	.doc("Publish MLS-Map every X scans, that are added to the map.")
