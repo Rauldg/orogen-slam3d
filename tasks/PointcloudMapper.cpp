@@ -574,6 +574,8 @@ void PointcloudMapper::scanTransformerCallback(const base::Time &ts, const base:
 		{
 			mScansAdded++;
 			mForceAdd = false;
+			mLogger->message(INFO, (boost::format("Keyframe vertex=%1% time_us=%2%")
+				% mPclSensor->getLastVertexId() % scan_sample.time.toMicroseconds()).str());
 
 			mPclSensor->linkLastToNeighbors();
 
