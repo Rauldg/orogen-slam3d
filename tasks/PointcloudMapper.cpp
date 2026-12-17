@@ -622,6 +622,12 @@ void PointcloudMapper::errorHook()
 
 void PointcloudMapper::stopHook()
 {
+	for(const aggregator::StreamStatus& s : _transformer.getStatus().streams)
+	{
+		mLogger->message(INFO, (boost::format("Stream %1%: received=%2% processed=%3% buffer_full=%4% late=%5% backward=%6%")
+			% s.name % s.samples_received % s.samples_processed % s.samples_dropped_buffer_full
+			% s.samples_dropped_late_arriving % s.samples_backward_in_time).str());
+	}
 	PointcloudMapperBase::stopHook();
 }
 
